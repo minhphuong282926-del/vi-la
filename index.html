@@ -283,6 +283,37 @@ main{flex:1;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left,0px))
 .gmid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gmid small{color:var(--muted);font-size:13px}
 .gplus{width:40px;height:40px;border-radius:13px;background:var(--mint);color:var(--in);font-size:22px;font-weight:700;flex:none}
+.bsum{border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;color:#fff;background:linear-gradient(150deg,var(--hero-a),var(--hero-b));box-shadow:var(--shadow)}
+.bsum.warn{background:linear-gradient(150deg,#E2A63B,#B97A12)}
+.bsum.over{background:linear-gradient(150deg,#E5765C,#B23A24)}
+.bsum.none{background:var(--surface);color:var(--ink)}
+.bsum p{margin:2px 0 0;font-size:14px;opacity:.92}
+.bs-row{display:flex;gap:12px;align-items:center}
+.bs-ic{width:44px;height:44px;border-radius:15px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
+.bs-title{font-size:19px;font-weight:800}
+.bs-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}
+.bs-bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.bs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bs-chips span{background:rgba(255,255,255,.2);padding:6px 10px;border-radius:99px;font-size:13px}
+.brow{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.brow:last-of-type{border-bottom:0}
+.brow .head{display:flex;align-items:center;gap:12px}
+.bmid{flex:1;min-width:0}
+.bmid>b{display:block;font-weight:700}
+.bmid small{color:var(--muted);font-size:13px}
+.bmid small b{color:var(--ink)}
+.bchip{font-size:13px;font-weight:800;padding:6px 10px;border-radius:99px;white-space:nowrap;background:var(--mint);color:var(--in)}
+.st-warn .bchip{background:#FCEFD3;color:#8A5A00}
+.st-over .bchip{background:var(--peach);color:var(--out)}
+.bfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);min-height:20px}
+.st-over .bfoot span{color:var(--out);font-weight:600}
+.bset{padding:9px 12px;font-size:13px}
+.bedit{display:flex;flex-direction:column;gap:6px;background:var(--bg);border-radius:16px;padding:10px}
+.overbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--peach);color:var(--out);border-radius:20px;padding:12px 14px}
+.overbar>span:nth-child(2){flex:1;min-width:0}
+.overbar b{display:block}
+.overbar small{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-ic{width:32px;height:32px;border-radius:11px;background:var(--out);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:30;max-width:90%;text-align:center}
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 </style>
@@ -442,6 +473,7 @@ function renderToday(){
       <div class="hero-meter"><div class="hm-bar"><i style="width:${spentPct===null?(ms.out?100:0):Math.min(100,spentPct)}%"></i></div>
         <span class="num">${spentPct===null?(ms.out?'Tháng này chưa có khoản thu':'Chưa có thu chi tháng này'):spentPct>100?`Đã chi vượt số thu ${spentPct-100}%`:`Đã chi ${spentPct}% số thu tháng này`}</span></div>
     </div>
+    ${(()=>{ const ov=overList(d.getFullYear(),d.getMonth()); return ov.length?`<button class="overbar" id="goBud"><span class="ob-ic" aria-hidden="true">!</span><span><b>Lố hạn mức ${ov.length} món</b><small class="num">${ov.map(o=>`${CATS[o.c].n} +${unit(o.over)}`).join(' · ')}</small></span><span aria-hidden="true">›</span></button>`:''; })()}
     ${all.length?weekCard():''}
     ${rep?reportCard(rep,true,repOff):''}
     <div class="panel">
@@ -458,6 +490,7 @@ function renderToday(){
   if ($('#sample')) $('#sample').onclick = addSamples;
   if ($('#clrSample')) $('#clrSample').onclick = clearSamples;
   bindReport();
+  if($('#goBud')) $('#goBud').onclick=()=>{ bOff=0; go('budget'); };
   $('#eye').onclick=()=>{ hideBal=!hideBal; try{ localStorage.setItem('vila.hide', hideBal?'1':''); }catch(e){} counted=true; render(); };
   if(!hideBal) countUp($('#heroBal'), bal);
 }
@@ -672,22 +705,54 @@ function fillHistory(){
 }
 
 /* ---------- Ngân sách ---------- */
+let bOff=0, bEdit=null;
+function catSpend(y,m){ const a=+new Date(y,m,1), b=+new Date(y,m+1,1), o={};
+  allTx().forEach(x=>{ if(x.type==='out'&&x.t>=a&&x.t<b) o[x.cat]=(o[x.cat]||0)+x.amt; }); return o; }
+function overList(y,m){ const sp_=catSpend(y,m);
+  return OUT_CATS.filter(c=>S.settings.budgets[c]&&(sp_[c]||0)>S.settings.budgets[c]).map(c=>({c,over:sp_[c]-S.settings.budgets[c]})); }
 function renderBudget(){
-  const n=new Date(), a=+new Date(n.getFullYear(),n.getMonth(),1), b=+new Date(n.getFullYear(),n.getMonth()+1,1);
-  const list = allTx().filter(x=>x.type==='out'&&x.t>=a&&x.t<b);
-  const spent = c => list.filter(x=>x.cat===c).reduce((p,x)=>p+x.amt,0);
+  const n=new Date(), ref=new Date(n.getFullYear(),n.getMonth()-bOff,1), cur=bOff===0, y=ref.getFullYear(), m=ref.getMonth();
+  const spent=catSpend(y,m), prev=catSpend(y,m-1), B=S.settings.budgets;
+  const daysLeft = cur ? new Date(y,m+1,0).getDate()-n.getDate()+1 : 0;
+  const rows=OUT_CATS.map(c=>{ const lim=B[c]||0, s=spent[c]||0; return {c,lim,s,pct:lim?s/lim*100:0}; });
+  const lim=rows.filter(r=>r.lim).sort((p,q)=>q.pct-p.pct), free=rows.filter(r=>!r.lim);
+  const totL=lim.reduce((p,r)=>p+r.lim,0), totS=lim.reduce((p,r)=>p+r.s,0), overs=lim.filter(r=>r.s>r.lim), warns=lim.filter(r=>r.s<=r.lim&&r.pct>=80);
   const hasSample = allTx().some(x=>x.s);
+  const editor = (c,val,sugg) => bEdit===c ? `<div class="bedit"><div class="grow">
+      <input class="note num" id="bIn" inputmode="decimal" value="${val?kStr(val):''}" placeholder="${sugg?'Gợi ý '+kStr(sugg)+' (= '+unit(sugg)+')':'Số tiền mỗi tháng, tính bằng k'}" aria-label="Hạn mức ${CATS[c].n} mỗi tháng">
+      <button class="btn" data-bsave="${c}">Lưu</button></div>
+      <div class="grow"><span class="status">Gõ 500 = 500k · 2000 = 2Tr</span>${val?`<button class="linkbtn danger-t" data-bclear="${c}">Bỏ hạn mức</button>`:''}<button class="linkbtn" data-bcancel>Huỷ</button></div></div>` : '';
+  const sugg = c => prev[c] ? Math.ceil(prev[c]/50000)*50000 : 0;
   $('#main').innerHTML = `<section class="view">
-    <div class="top"><h1>Ngân Sách<span class="sub">Tháng ${n.getMonth()+1}/${n.getFullYear()} · mục tiêu và hạn mức chi</span></h1></div>
-    ${goalsCard()}
-    <div class="card"><div class="sec-title" style="margin:0 0 4px">Hạn mức chi mỗi tháng</div>${OUT_CATS.map(c=>{ const lim=S.settings.budgets[c]||0, sp_=spent(c), p=lim?sp_/lim*100:0;
-      return `<div class="bud">
-        <div class="head"><span class="av" ${avStyle(c)} aria-hidden="true">${CATS[c].e}</span><span class="name">${CATS[c].n}</span>
-          <input class="money num" id="b-${c}" data-b="${c}" inputmode="decimal" placeholder="Không giới hạn" value="${lim?unit(lim):''}" aria-label="Hạn mức ${CATS[c].n}"></div>
-        ${lim?`<div class="bar ${p>100?'over':p>=80?'warn':''}"><i style="width:${Math.min(100,p)}%"></i></div>
-        <div class="meta num"><span>Đã chi ${unit(sp_)}</span><span class="${p>100?'out':''}">${p>100?`Lố ${unit(sp_-lim)}`:`Còn ${unit(lim-sp_)}`}</span></div>`
-        : `<div class="meta num"><span>Đã chi ${unit(sp_)} tháng này</span></div>`}</div>`; }).join('')}
+    <div class="top"><h1>Ngân Sách<span class="sub">Hạn mức được chi cho từng món mỗi tháng</span></h1></div>
+    <div class="period"><button id="bPrev" aria-label="Tháng trước">‹</button><b>Tháng ${m+1}/${y}</b><button id="bNext" aria-label="Tháng sau" ${cur?'disabled':''}>›</button></div>
+    <div class="bsum ${!lim.length?'none':overs.length?'over':warns.length?'warn':'ok'}">
+      ${!lim.length?`<b class="bs-title">Chưa đặt hạn mức nào</b><p>Bấm <b>Đặt hạn mức</b> ở món bạn muốn giữ chi tiêu, ví dụ Ăn uống 3Tr mỗi tháng. App sẽ báo khi bạn chi lố.</p>`
+      :`<div class="bs-row"><span class="bs-ic" aria-hidden="true">${overs.length?'!':warns.length?'≈':'✓'}</span><div>
+          <b class="bs-title">${overs.length?`Đang lố ${overs.length} món`:warns.length?`${warns.length} món sắp chạm hạn mức`:cur?'Chưa lố món nào':'Không lố món nào'}</b>
+          <p class="num">Đã chi ${unit(totS)} / ${unit(totL)} hạn mức${cur&&totL>totS?` · còn ${unit(totL-totS)} cho ${daysLeft} ngày`:''}</p></div></div>
+        <div class="bs-bar"><i style="width:${Math.min(100,totS/totL*100)}%"></i></div>
+        ${overs.length?`<div class="bs-chips">${overs.map(r=>`<span>${CATS[r.c].e} ${CATS[r.c].n} <b class="num">+${unit(r.s-r.lim)}</b></span>`).join('')}</div>`:''}`}
     </div>
+    ${lim.length?`<div class="card"><div class="sec-title" style="margin:0 0 4px">Món có hạn mức</div>
+      ${lim.map(r=>{ const st=r.s>r.lim?'over':r.pct>=80?'warn':'ok', left=r.lim-r.s;
+        return `<div class="brow st-${st}">
+          <div class="head"><span class="av" ${avStyle(r.c)} aria-hidden="true">${CATS[r.c].e}</span>
+            <div class="bmid"><b>${CATS[r.c].n}</b><small class="num">Đã chi <b>${unit(r.s)}</b> / ${unit(r.lim)}</small></div>
+            <span class="bchip num">${st==='over'?'Lố '+unit(-left):st==='warn'?Math.round(r.pct)+'%':'Còn '+unit(left)}</span></div>
+          <div class="bar ${st==='over'?'over':st==='warn'?'warn':''}"><i style="width:${Math.min(100,r.pct)}%"></i></div>
+          <div class="bfoot num"><span>${st==='over'?`Vượt ${Math.round(r.pct-100)}% so với hạn mức`:cur&&left>0?`Nên chi tối đa ${unit(left/daysLeft)}/ngày trong ${daysLeft} ngày còn lại`:cur?'':'Giữ trong hạn mức'}</span>
+            ${bEdit===r.c?'':`<button class="linkbtn" data-bedit="${r.c}">Sửa</button>`}</div>
+          ${editor(r.c,r.lim,0)}</div>`; }).join('')}</div>`:''}
+    <div class="card"><div class="sec-title" style="margin:0 0 4px">${lim.length?'Chưa đặt hạn mức':'Các món chi'}</div>
+      ${free.map(r=>`<div class="brow free">
+        <div class="head"><span class="av" ${avStyle(r.c)} aria-hidden="true">${CATS[r.c].e}</span>
+          <div class="bmid"><b>${CATS[r.c].n}</b><small class="num">Tháng này chi ${unit(r.s)}${prev[r.c]?` · tháng trước ${unit(prev[r.c])}`:''}</small></div>
+          ${bEdit===r.c?'':`<button class="btn soft bset" data-bedit="${r.c}">Đặt hạn mức</button>`}</div>
+        ${editor(r.c,0,sugg(r.c))}</div>`).join('') || '<div class="status">Món nào cũng đã có hạn mức.</div>'}
+      <div class="status" style="margin-top:8px">Hạn mức dùng chung cho mọi tháng. Đổi lúc nào cũng được.</div>
+    </div>
+    ${goalsCard()}
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
       <div class="setting"><div><b>Số dư ban đầu</b><div class="status">Tiền bạn đang có trước khi bắt đầu ghi sổ</div></div>
         <input class="money num" id="opening" inputmode="decimal" placeholder="0k" value="${S.settings.opening?unit(S.settings.opening):''}"></div>
@@ -698,9 +763,15 @@ function renderBudget(){
         <input type="file" id="impf" accept=".json,application/json" hidden></div></div>
       ${hasSample?'<button class="btn soft" id="clrSample">Xoá dữ liệu mẫu</button>':''}
     </div></section>`;
+  $('#bPrev').onclick=()=>{ bOff++; bEdit=null; render(); };
+  $('#bNext').onclick=()=>{ if(bOff>0){ bOff--; bEdit=null; render(); } };
+  document.querySelectorAll('[data-bedit]').forEach(b=>b.onclick=()=>{ bEdit=b.dataset.bedit; render(); const i=$('#bIn'); i?.focus(); i?.scrollIntoView({block:'center'}); });
+  document.querySelectorAll('[data-bcancel]').forEach(b=>b.onclick=()=>{ bEdit=null; render(); });
+  const saveB=c=>{ const v=parseAmt($('#bIn').value); if(!v){ toast('Nhập số tiền hạn mức'); return; } B[c]=v; bEdit=null; store.saveSettings(); toast(`Hạn mức ${CATS[c].n}: ${unit(v)} mỗi tháng`); render(); };
+  document.querySelectorAll('[data-bsave]').forEach(b=>b.onclick=()=>saveB(b.dataset.bsave));
+  if($('#bIn')) $('#bIn').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); saveB(bEdit); } };
+  document.querySelectorAll('[data-bclear]').forEach(b=>b.onclick=()=>{ delete B[b.dataset.bclear]; bEdit=null; store.saveSettings(); toast('Đã bỏ hạn mức'); render(); });
   const money = el => { el.addEventListener('focus',()=>{ const v=parseAmt(el.value); el.value=v?kStr(v):''; }); };
-  document.querySelectorAll('[data-b]').forEach(el=>{ money(el); el.addEventListener('change',()=>{ const v=parseAmt(el.value);
-    if(v) S.settings.budgets[el.dataset.b]=v; else delete S.settings.budgets[el.dataset.b]; store.saveSettings(); toast('Đã lưu hạn mức'); render(); }); });
   const op=$('#opening'); money(op); op.addEventListener('change',()=>{ S.settings.opening=parseAmt(op.value); op.value=S.settings.opening?unit(S.settings.opening):''; store.saveSettings(); toast('Đã lưu số dư ban đầu'); });
   if ($('#clrSample')) $('#clrSample').onclick = clearSamples;
   $('#exp').onclick = exportData;
@@ -877,7 +948,12 @@ function saveQa(){
   const tx={ id:qa.id, t, amt, type:qa.type, cat:qa.cat, note:qa.note.trim() };
   if (qa.s && qa.id) tx.s=1;
   putTx(tx); const wasEdit=!!qa.id; closeSheet();
-  toast(wasEdit?'Đã lưu thay đổi':(tx.type==='in'?'Đã ghi khoản thu ':'Đã ghi khoản chi ')+unit(amt));
+  let msg = wasEdit?'Đã lưu thay đổi':(tx.type==='in'?'Đã ghi khoản thu ':'Đã ghi khoản chi ')+unit(amt);
+  const lim=S.settings.budgets[tx.cat];
+  if (tx.type==='out' && lim){ const d=new Date(t), sp_=catSpend(d.getFullYear(),d.getMonth())[tx.cat]||0;
+    if (sp_>lim) msg=`⚠ Lố hạn mức ${CATS[tx.cat].n}: đã chi ${unit(sp_)} / ${unit(lim)}`;
+    else if (sp_/lim>=.8) msg=`${msg} · đã dùng ${Math.round(sp_/lim*100)}% hạn mức ${CATS[tx.cat].n}`; }
+  toast(msg, msg.startsWith('⚠')?4000:2200);
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !$('#sheet').hidden){ if(!qa) calReturn=false; closeSheet(); }
@@ -900,7 +976,7 @@ function clearSamples(){
   changed(); toast('Đã xoá dữ liệu mẫu');
 }
 
-let tt; function toast(msg){ const el=$('#toast'); el.textContent=msg; el.hidden=false; clearTimeout(tt); tt=setTimeout(()=>el.hidden=true,2200); }
+let tt; function toast(msg,ms=2200){ const el=$('#toast'); el.textContent=msg; el.hidden=false; clearTimeout(tt); tt=setTimeout(()=>el.hidden=true,ms); }
 boot();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
