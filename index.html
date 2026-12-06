@@ -22,19 +22,19 @@
   --mint:#C6EBDB; --mint-deep:#3FA77A; --in:#1E7A51; --out:#B6402A;
   --peach:#F9D6CB; --coral:#EF8B72; --coral-ink:#FFFFFF; --lav:#E1D8F7; --lav-ink:#5E4DAE;
   --key:#FFFFFF; --keypad:#D9DEE3; --warn:#C98A12; --shadow:0 6px 20px rgba(31,70,55,.08);
-  --hero-a:#3BAA7C; --hero-b:#1E6B53; --hero-ink:#FFFFFF; --glass:rgba(255,255,255,.82); --paper:#FFFDF7;
+  --tile-l:90%; --tile-edge:80%; --hero-a:#3BAA7C; --hero-b:#1E6B53; --hero-ink:#FFFFFF; --glass:rgba(255,255,255,.82); --paper:#FFFDF7;
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1714; --surface:#17211D; --cream:#131C19; --ink:#E6EFEB; --muted:#98A8A2; --line:#25322D;
   --mint:#1F3D32; --mint-deep:#3E9E73; --in:#62D19E; --out:#F2937D;
   --peach:#3B2621; --coral:#C96E57; --coral-ink:#FFFFFF; --lav:#29233F; --lav-ink:#B9AAF2;
-  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); --hero-a:#2C8463; --hero-b:#123F33; --hero-ink:#F2FBF7; --glass:rgba(23,33,29,.82); --paper:#1B2521; color-scheme:dark}}
+  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); --tile-l:24%; --tile-edge:17%; --hero-a:#2C8463; --hero-b:#123F33; --hero-ink:#F2FBF7; --glass:rgba(23,33,29,.82); --paper:#1B2521; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E1714; --surface:#17211D; --cream:#131C19; --ink:#E6EFEB; --muted:#98A8A2; --line:#25322D;
   --mint:#1F3D32; --mint-deep:#3E9E73; --in:#62D19E; --out:#F2937D;
   --peach:#3B2621; --coral:#C96E57; --coral-ink:#FFFFFF; --lav:#29233F; --lav-ink:#B9AAF2;
-  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); --hero-a:#2C8463; --hero-b:#123F33; --hero-ink:#F2FBF7; --glass:rgba(23,33,29,.82); --paper:#1B2521; color-scheme:dark}
+  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); --tile-l:24%; --tile-edge:17%; --hero-a:#2C8463; --hero-b:#123F33; --hero-ink:#F2FBF7; --glass:rgba(23,33,29,.82); --paper:#1B2521; color-scheme:dark}
 
 html{height:100%;box-sizing:border-box}
 *,*::before,*::after{box-sizing:border-box}
@@ -68,8 +68,7 @@ main{flex:1;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left,0px))
 .panel{background:var(--cream);border-radius:26px;padding:18px 14px;display:flex;flex-direction:column;gap:10px}
 .panel h2,.sec-title{margin:2px 4px 4px;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .row{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);width:100%;text-align:left}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none;background:var(--peach)}
-.av.in{background:var(--mint)} .av.gift{background:var(--lav)}
+.av{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:21px;flex:none;background:hsl(var(--h,150) 72% var(--tile-l));box-shadow:inset 0 -2px 0 hsl(var(--h,150) 50% var(--tile-edge))}
 .row .mid{flex:1;min-width:0}
 .row .t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .t2{font-size:13px;color:var(--muted)}
@@ -239,6 +238,51 @@ main{flex:1;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left,0px))
 .row{transition:transform .12s}
 .row:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.view>*{animation:none}}
+/* ô danh mục, nút mắt */
+.eye{display:inline-flex;align-items:center;gap:6px;color:inherit;padding:4px 0}
+.eye svg{width:17px;height:17px;opacity:.85}
+/* biểu đồ cột */
+.cols{position:relative;display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:18px;margin-top:10px}
+.cols.dense{gap:2px;height:130px;padding-top:6px}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.col i{display:block;width:100%;max-width:34px;border-radius:9px 9px 4px 4px;background:var(--peach);transition:height .4s ease}
+.cols.dense .col i{border-radius:3px 3px 1px 1px}
+.col.top i{background:var(--coral)}
+.col.on i{background:linear-gradient(180deg,var(--hero-a),var(--hero-b))}
+.col small{font-size:11px;color:var(--muted);height:14px;line-height:14px;white-space:nowrap}
+.col.on small{color:var(--in);font-weight:700}
+.cv{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.avgline{position:absolute;left:0;right:0;border-top:1.5px dashed var(--muted);opacity:.55;pointer-events:none}
+.avgline span{position:absolute;right:0;top:-17px;font-size:10.5px;font-weight:700;color:var(--muted);background:var(--surface);padding:0 4px;border-radius:4px}
+.wfoot{font-size:13px;color:var(--muted);margin-top:10px}
+/* tìm kiếm lịch sử */
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:16px;padding:0 14px;box-shadow:var(--shadow);border:1.5px solid transparent}
+.search:focus-within{border-color:var(--mint-deep)}
+.search svg{width:19px;height:19px;color:var(--muted);flex:none}
+.search input{flex:1;border:0;background:none;outline:none;padding:13px 0;font-size:16px}
+.hlist{display:flex;flex-direction:column;gap:10px}
+.monthhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--mint);font-size:14px}
+.monthhead span{font-size:13px;font-weight:700}
+.qsum{font-size:13px;color:var(--muted);padding:0 4px}
+/* mục tiêu tiết kiệm */
+.goals{display:flex;flex-direction:column;gap:12px}
+.linkbtn{font-weight:700;color:var(--in);padding:6px 0;font-size:14px}
+.danger-t{color:var(--out)}
+.gform,.gput{display:flex;flex-direction:column;gap:8px}
+.gput{background:var(--bg);border-radius:16px;padding:10px;margin-top:-4px}
+.grow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grow .note{flex:1;min-width:140px}
+.gempty{font-size:14px;color:var(--muted);background:var(--bg);border-radius:14px;padding:14px}
+.goal{display:flex;align-items:center;gap:12px}
+.ring{width:56px;height:56px;flex:none}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:6}
+.ring-fg{fill:none;stroke:var(--mint-deep);stroke-width:6;stroke-linecap:round;transition:stroke-dasharray .5s}
+.goal.done .ring-fg{stroke:var(--warn)}
+.ring text{font-size:12px;font-weight:800;fill:var(--ink);font-family:inherit}
+.gmid{flex:1;min-width:0}
+.gmid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmid small{color:var(--muted);font-size:13px}
+.gplus{width:40px;height:40px;border-radius:13px;background:var(--mint);color:var(--in);font-size:22px;font-weight:700;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:30;max-width:90%;text-align:center}
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 </style>
@@ -286,7 +330,8 @@ const monthId = t => { const d=new Date(t); return 'm'+d.getFullYear()+'-'+pad2(
 const hhmm = t => { const d=new Date(t); return pad2(d.getHours())+':'+pad2(d.getMinutes()); };
 const dmy = t => { const d=new Date(t); return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear(); };
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const avClass = c => c==='cho' ? 'av gift' : CATS[c]?.t==='in' ? 'av in' : 'av';
+const HUE = {an:18,cafe:32,mua:330,di:205,hd:46,giaitri:268,hoc:228,khac:170,luong:145,tra:160,cho:290};
+const avStyle = c => `style="--h:${HUE[c]??150}"`;
 
 /* ---------- state ---------- */
 let S = { months:{}, settings:{ opening:0, budgets:{} } };
@@ -359,7 +404,7 @@ function render(){
 }
 
 const rowHTML = x => `<button class="row" data-tx="${esc(x.id)}">
-  <span class="${avClass(x.cat)}" aria-hidden="true">${CATS[x.cat]?.e||'•'}</span>
+  <span class="av" ${avStyle(x.cat)} aria-hidden="true">${CATS[x.cat]?.e||'•'}</span>
   <span class="mid"><div class="t1">${esc(x.note||CATS[x.cat]?.n)}</div><div class="t2">${esc(CATS[x.cat]?.n||'')}${x.s?' · mẫu':''}</div></span>
   <span class="amt num ${x.type}">${x.type==='in'?'+':'-'}${unit(x.amt)}<small>${hhmm(x.t)}</small></span></button>`;
 function bindRows(){ document.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>openSheet(findTx(b.dataset.tx))); }
@@ -386,17 +431,18 @@ function renderToday(){
     </div>
     ${hasSample?`<div class="banner"><span>Đang có dữ liệu mẫu để bạn xem thử</span><button id="clrSample">Xoá mẫu</button></div>`:''}
     <div class="hero">
-      <div class="hero-row"><span class="hero-l">Số dư hiện có</span><span class="hero-chip num">Hôm nay ${net===0?'0k':sfmt(net,true)}</span></div>
-      <div class="hero-bal num ${bal<0?'neg':''}" id="heroBal">${fmt(bal)}</div>
+      <div class="hero-row"><button class="hero-l eye" id="eye" aria-pressed="${hideBal}" aria-label="${hideBal?'Hiện số dư':'Ẩn số dư'}">Số dư hiện có ${hideBal?EYE_OFF:EYE_ON}</button><span class="hero-chip num">Hôm nay ${net===0?'0k':sfmt(net,true)}</span></div>
+      <div class="hero-bal num ${bal<0?'neg':''}" id="heroBal">${hideBal?'••••••':fmt(bal)}</div>
       <div class="hero-split">
         <div class="hs"><span class="hs-ic in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
-          <div><small>Thu tháng ${d.getMonth()+1}</small><b class="num">+${unit(ms.in)}</b></div></div>
+          <div><small>Thu tháng ${d.getMonth()+1}</small><b class="num">${hideBal?'•••':'+'+unit(ms.in)}</b></div></div>
         <div class="hs"><span class="hs-ic out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
-          <div><small>Chi tháng ${d.getMonth()+1}</small><b class="num">-${unit(ms.out)}</b></div></div>
+          <div><small>Chi tháng ${d.getMonth()+1}</small><b class="num">${hideBal?'•••':'-'+unit(ms.out)}</b></div></div>
       </div>
       <div class="hero-meter"><div class="hm-bar"><i style="width:${spentPct===null?(ms.out?100:0):Math.min(100,spentPct)}%"></i></div>
         <span class="num">${spentPct===null?(ms.out?'Tháng này chưa có khoản thu':'Chưa có thu chi tháng này'):spentPct>100?`Đã chi vượt số thu ${spentPct-100}%`:`Đã chi ${spentPct}% số thu tháng này`}</span></div>
     </div>
+    ${all.length?weekCard():''}
     ${rep?reportCard(rep,true,repOff):''}
     <div class="panel">
       <div class="panel-h"><h2>Hoạt động hôm nay</h2>${today.length?`<span class="count num">${today.length} khoản · <b class="in">+${unit(td.in)}</b> <b class="out">-${unit(td.out)}</b></span>`:''}</div>
@@ -412,14 +458,42 @@ function renderToday(){
   if ($('#sample')) $('#sample').onclick = addSamples;
   if ($('#clrSample')) $('#clrSample').onclick = clearSamples;
   bindReport();
-  countUp($('#heroBal'), bal);
+  $('#eye').onclick=()=>{ hideBal=!hideBal; try{ localStorage.setItem('vila.hide', hideBal?'1':''); }catch(e){} counted=true; render(); };
+  if(!hideBal) countUp($('#heroBal'), bal);
 }
-let counted=false;
+let counted=false, hideBal=false; try{ hideBal=localStorage.getItem('vila.hide')==='1'; }catch(e){}
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function countUp(el, to){
   if (counted || !el || !to || matchMedia('(prefers-reduced-motion: reduce)').matches){ counted=true; return; }
   counted=true; const t0=performance.now(), dur=700;
   const step=t=>{ const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=fmt(Math.round(to*e/1000)*1000); if(p<1) requestAnimationFrame(step); else el.textContent=fmt(to); };
   requestAnimationFrame(step);
+}
+
+/* ---------- biểu đồ cột ---------- */
+const WDS = ['CN','T2','T3','T4','T5','T6','T7'];
+function cols(items, opts={}){ // items: [{v, label, on, tip}]
+  const max=Math.max(1,...items.map(x=>x.v)), avg=opts.avg;
+  return `<div class="cols ${opts.dense?'dense':''}" role="img" aria-label="${esc(opts.aria||'Biểu đồ chi tiêu')}">
+    ${avg?`<div class="avgline" style="bottom:calc(${Math.min(100,avg/max*100)}% * .82 + 22px)"><span>TB ${unit(avg)}</span></div>`:''}
+    ${items.map(x=>`<div class="col ${x.on?'on':''} ${x.v===max&&x.v>0?'top':''}" title="${esc(x.tip||'')}">
+      ${opts.dense?'':`<span class="cv num">${x.v?unit(x.v):''}</span>`}<i style="height:${x.v?Math.max(3,x.v/max*100):0}%"></i><small>${x.label}</small></div>`).join('')}
+  </div>`;
+}
+function weekCard(){
+  const n=new Date(), days=[];
+  for(let i=6;i>=0;i--){ const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i), k=dayKey(d);
+    const v=allTx().filter(x=>x.type==='out'&&dayKey(x.t)===k).reduce((p,x)=>p+x.amt,0);
+    days.push({v, label:i===0?'Nay':WDS[d.getDay()], on:i===0, tip:`${dmy(d)}: ${unit(v)}`}); }
+  const tot=days.reduce((p,x)=>p+x.v,0), avg=tot/7;
+  const prevTot=allTx().filter(x=>x.type==='out'&&x.t>=+new Date(n.getFullYear(),n.getMonth(),n.getDate()-13)&&x.t<+new Date(n.getFullYear(),n.getMonth(),n.getDate()-6)).reduce((p,x)=>p+x.amt,0);
+  const cmp=prevTot?Math.round((tot-prevTot)/prevTot*100):null;
+  return `<div class="card">
+    <div class="panel-h"><h2 class="sec-title" style="margin:0">Chi tiêu 7 ngày</h2><span class="count num">Tổng <b class="out">${unit(tot)}</b></span></div>
+    ${cols(days,{avg, aria:'Chi tiêu 7 ngày qua'})}
+    <div class="wfoot num">${cmp===null?'Trung bình '+unit(avg)+' mỗi ngày':cmp>0?`<span class="out">▲ ${cmp}%</span> so với 7 ngày trước`:cmp<0?`<span class="in">▼ ${-cmp}%</span> so với 7 ngày trước`:'Bằng 7 ngày trước'}</div>
+  </div>`;
 }
 
 /* ---------- Tổng kết tháng ---------- */
@@ -460,6 +534,19 @@ function reportCard(r, onHome, off){
     </ul>
     ${onHome?`<button class="rp-more" data-rep="${off}">Xem thống kê tháng ${r.m+1} →</button>`:''}
   </article>`;
+}
+function periodCols(a,b,list){
+  const outs=list.filter(x=>x.type==='out'); if(!outs.length) return '';
+  const items=[]; const ad=new Date(a);
+  if(sp.mode==='month'){ const nd=new Date(ad.getFullYear(),ad.getMonth()+1,0).getDate(), tk=dayKey(Date.now());
+    for(let d=1;d<=nd;d++){ const k=dayKey(new Date(ad.getFullYear(),ad.getMonth(),d)), v=outs.filter(x=>dayKey(x.t)===k).reduce((p,x)=>p+x.amt,0);
+      items.push({v,label:(d===1||d%5===0)?d:'',on:k===tk,tip:`${pad2(d)}/${pad2(ad.getMonth()+1)}: ${unit(v)}`,d}); } }
+  else for(let m=0;m<12;m++){ const v=outs.filter(x=>new Date(x.t).getMonth()===m).reduce((p,x)=>p+x.amt,0); items.push({v,label:'T'+(m+1),tip:`Tháng ${m+1}: ${unit(v)}`,d:m+1}); }
+  const top=items.reduce((p,x)=>x.v>p.v?x:p,items[0]), used=items.filter(x=>x.v).length;
+  const avg=outs.reduce((p,x)=>p+x.amt,0)/Math.max(1,used);
+  return `<div class="card"><div class="panel-h"><h2 class="sec-title" style="margin:0">${sp.mode==='month'?'Chi theo ngày':'Chi theo tháng'}</h2><span class="count num">TB ${unit(avg)}/${sp.mode==='month'?'ngày có chi':'tháng'}</span></div>
+    ${cols(items,{dense:sp.mode==='month',avg,aria:'Chi tiêu theo '+(sp.mode==='month'?'ngày':'tháng')})}
+    <div class="wfoot num">${sp.mode==='month'?`Ngày chi nhiều nhất: <b>${pad2(top.d)}/${pad2(ad.getMonth()+1)}</b> · <b class="out">${unit(top.v)}</b>`:`Tháng chi nhiều nhất: <b>Tháng ${top.d}</b> · <b class="out">${unit(top.v)}</b>`}</div></div>`;
 }
 function monthsList(){
   const n=new Date(), ids=Object.keys(S.months).filter(k=>S.months[k]?.length).sort().reverse();
@@ -521,6 +608,7 @@ function renderStats(){
           <div style="color:var(--muted);font-size:13px"><span>Tỷ lệ</span><span>${T?`${pi}% thu · ${100-pi}% chi`:'—'}</span></div>
         </div></div>
     </div>
+    ${sp.mode!=='day'?periodCols(a,b,list):''}
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="surplus">Còn dư</span><span class="surplus num ${net<0?'out':'in'}">${net===0?'0k':sfmt(net,true)}</span></div>
       <div class="bar ${net<0?'over':''}"><i style="width:${rate===null?0:Math.max(0,Math.min(100,rate))}%"></i></div>
@@ -548,23 +636,39 @@ function dayLabel(k){
   const t=new Date(k+'T00:00'), today=dayKey(Date.now()), y=dayKey(Date.now()-864e5);
   return (k===today?'Hôm nay':k===y?'Hôm qua':WD[t.getDay()]) + ' · ' + dmy(t);
 }
+let hq='';
+const fold = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 function renderHistory(){
-  const list = allTx().filter(x=>hf==='all'||x.type===hf);
-  const days=[]; const idx={};
-  list.forEach(x=>{ const k=dayKey(x.t); if(!(k in idx)){ idx[k]=days.length; days.push({k,items:[]}); } days[idx[k]].items.push(x); });
-  const shown = days.slice(0,hShown);
   $('#main').innerHTML = `<section class="view">
     <div class="top"><h1>Lịch Sử</h1></div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="hq" type="search" placeholder="Tìm: cà phê, Nam trả, tiền học…" value="${esc(hq)}" autocomplete="off" enterkeyhint="search"></label>
     <div class="chips" role="group" aria-label="Lọc">${[['all','Tất cả'],['in','Khoản thu'],['out','Khoản chi']].map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${hf===k}">${n}</button>`).join('')}</div>
-    ${days.length?shown.map(d=>{ const s=sumOf(d.items), n=s.in-s.out; return `<div class="dayhead num"><span>${dayLabel(d.k)}</span><span class="${n<0?'out':'in'}">${n===0?'0k':sfmt(n,true)}</span></div>${d.items.map(rowHTML).join('')}`; }).join('')
-      : `<div class="card empty">Chưa có giao dịch nào. Bấm <b>+</b> để bắt đầu ghi.</div>`}
-    ${days.length>hShown?'<div class="sentinel" id="more">Đang tải thêm…</div>':(days.length?'<div class="sentinel">Hết lịch sử</div>':'')}
+    <div id="hlist" class="hlist"></div>
   </section>`;
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ hf=b.dataset.f; hShown=20; document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b)); fillHistory(); });
+  let tq; $('#hq').oninput=e=>{ clearTimeout(tq); tq=setTimeout(()=>{ hq=e.target.value; hShown=20; fillHistory(); },150); };
+  fillHistory();
+}
+function fillHistory(){
+  const q=fold(hq.trim());
+  const list = allTx().filter(x=>(hf==='all'||x.type===hf) && (!q || fold(x.note).includes(q) || fold(CATS[x.cat]?.n).includes(q) || String(Math.round(x.amt/1000)).includes(q)));
+  const days=[]; const idx={};
+  list.forEach(x=>{ const k=dayKey(x.t); if(!(k in idx)){ idx[k]=days.length; days.push({k,items:[]}); } days[idx[k]].items.push(x); });
+  const shown = days.slice(0,hShown); let lastM='';
+  const mTot={}; list.forEach(x=>{ const m=monthId(x.t), o=mTot[m]||={in:0,out:0}; o[x.type]+=x.amt; });
+  const qs = q ? sumOf(list) : null;
+  $('#hlist').innerHTML = `${q?`<div class="qsum num">${list.length} kết quả · <b class="in">+${unit(qs.in)}</b> · <b class="out">-${unit(qs.out)}</b></div>`:''}
+    ${days.length?shown.map(d=>{ const s=sumOf(d.items), n=s.in-s.out, m=monthId(d.items[0].t); let mh='';
+      if(m!==lastM){ lastM=m; const [yy,mm]=m.slice(1).split('-').map(Number), t=mTot[m];
+        mh=`<div class="monthhead num"><b>Tháng ${mm}/${yy}</b><span><span class="in">+${unit(t.in)}</span> <span class="out">-${unit(t.out)}</span></span></div>`; }
+      return `${mh}<div class="dayhead num"><span>${dayLabel(d.k)}</span><span class="${n<0?'out':'in'}">${n===0?'0k':sfmt(n,true)}</span></div>${d.items.map(rowHTML).join('')}`; }).join('')
+      : `<div class="card empty">${q?'Không tìm thấy khoản nào khớp.':'Chưa có giao dịch nào. Bấm <b>+</b> để bắt đầu ghi.'}</div>`}
+    ${days.length>hShown?'<div class="sentinel" id="more">Đang tải thêm…</div>':(days.length?'<div class="sentinel">Hết lịch sử</div>':'')}`;
   bindRows();
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ hf=b.dataset.f; hShown=20; render(); });
   io?.disconnect();
   const more=$('#more');
-  if (more){ io=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ const st=$('#main').scrollTop; hShown+=20; render(); $('#main').scrollTop=st; } },{root:$('#main'),rootMargin:'200px'}); io.observe(more); }
+  if (more){ io=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ hShown+=20; fillHistory(); } },{root:$('#main'),rootMargin:'200px'}); io.observe(more); }
 }
 
 /* ---------- Ngân sách ---------- */
@@ -574,10 +678,11 @@ function renderBudget(){
   const spent = c => list.filter(x=>x.cat===c).reduce((p,x)=>p+x.amt,0);
   const hasSample = allTx().some(x=>x.s);
   $('#main').innerHTML = `<section class="view">
-    <div class="top"><h1>Ngân Sách<span class="sub">Tháng ${n.getMonth()+1}/${n.getFullYear()} · đặt hạn mức chi mỗi tháng</span></h1></div>
-    <div class="card">${OUT_CATS.map(c=>{ const lim=S.settings.budgets[c]||0, sp_=spent(c), p=lim?sp_/lim*100:0;
+    <div class="top"><h1>Ngân Sách<span class="sub">Tháng ${n.getMonth()+1}/${n.getFullYear()} · mục tiêu và hạn mức chi</span></h1></div>
+    ${goalsCard()}
+    <div class="card"><div class="sec-title" style="margin:0 0 4px">Hạn mức chi mỗi tháng</div>${OUT_CATS.map(c=>{ const lim=S.settings.budgets[c]||0, sp_=spent(c), p=lim?sp_/lim*100:0;
       return `<div class="bud">
-        <div class="head"><span class="av" aria-hidden="true">${CATS[c].e}</span><span class="name">${CATS[c].n}</span>
+        <div class="head"><span class="av" ${avStyle(c)} aria-hidden="true">${CATS[c].e}</span><span class="name">${CATS[c].n}</span>
           <input class="money num" id="b-${c}" data-b="${c}" inputmode="decimal" placeholder="Không giới hạn" value="${lim?unit(lim):''}" aria-label="Hạn mức ${CATS[c].n}"></div>
         ${lim?`<div class="bar ${p>100?'over':p>=80?'warn':''}"><i style="width:${Math.min(100,p)}%"></i></div>
         <div class="meta num"><span>Đã chi ${unit(sp_)}</span><span class="${p>100?'out':''}">${p>100?`Lố ${unit(sp_-lim)}`:`Còn ${unit(lim-sp_)}`}</span></div>`
@@ -599,7 +704,50 @@ function renderBudget(){
   const op=$('#opening'); money(op); op.addEventListener('change',()=>{ S.settings.opening=parseAmt(op.value); op.value=S.settings.opening?unit(S.settings.opening):''; store.saveSettings(); toast('Đã lưu số dư ban đầu'); });
   if ($('#clrSample')) $('#clrSample').onclick = clearSamples;
   $('#exp').onclick = exportData;
+  bindGoals();
   $('#impf').onchange = e => { const f=e.target.files[0]; e.target.value=''; if(f) f.text().then(importData).catch(()=>toast('Không đọc được file này')); };
+}
+
+/* ---------- Mục tiêu tiết kiệm ---------- */
+function goalsCard(){
+  const G=S.settings.goals||[];
+  return `<div class="card goals">
+    <div class="panel-h"><h2 class="sec-title" style="margin:0">Mục tiêu tiết kiệm</h2><button class="linkbtn" id="gNew">+ Mục tiêu mới</button></div>
+    <div id="gForm" class="gform" hidden>
+      <input id="gName" class="note" placeholder="Tên mục tiêu, ví dụ: Mua laptop" maxlength="40" aria-label="Tên mục tiêu">
+      <div class="grow"><input id="gTarget" class="note num" inputmode="decimal" placeholder="Cần bao nhiêu (k), ví dụ 15000" aria-label="Số tiền cần"><button class="btn" id="gAdd">Tạo</button></div>
+    </div>
+    ${G.length?G.map(goalRow).join(''):'<div class="gempty">Đặt mục tiêu để dành: mua xe, đi du lịch, học phí kỳ sau… rồi bỏ tiền vào dần.</div>'}
+  </div>`;
+}
+function goalRow(g){
+  const C=2*Math.PI*22, pct=g.target?Math.min(1,g.saved/g.target):0, done=g.saved>=g.target;
+  return `<div class="goal ${done?'done':''}">
+    <svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" class="ring-bg"/>
+      <circle cx="28" cy="28" r="22" class="ring-fg" stroke-dasharray="${pct*C} ${C}" transform="rotate(-90 28 28)"/>
+      <text x="28" y="32" text-anchor="middle">${Math.round(pct*100)}%</text></svg>
+    <div class="gmid"><b>${esc(g.name)}</b><small class="num">${unit(g.saved)} / ${unit(g.target)} · ${done?'Đã đủ rồi!':'còn '+unit(g.target-g.saved)}</small></div>
+    <button class="gplus" data-gadd="${esc(g.id)}" aria-label="Bỏ tiền vào ${esc(g.name)}">+</button>
+  </div>
+  <div class="gput" data-gput="${esc(g.id)}" hidden>
+    <div class="grow"><input class="note num" inputmode="decimal" placeholder="Bỏ thêm bao nhiêu (k)" aria-label="Số tiền bỏ thêm"><button class="btn" data-gok="${esc(g.id)}">Bỏ vào</button></div>
+    <div class="grow"><button class="linkbtn" data-gtake="${esc(g.id)}">Rút bớt số này ra</button><button class="linkbtn danger-t" data-gdel="${esc(g.id)}">Xoá mục tiêu</button></div>
+  </div>`;
+}
+function bindGoals(){
+  const G=()=>S.settings.goals||=[];
+  $('#gNew').onclick=()=>{ const f=$('#gForm'); f.hidden=!f.hidden; if(!f.hidden) $('#gName').focus(); };
+  $('#gAdd').onclick=()=>{ const name=$('#gName').value.trim(), target=parseAmt($('#gTarget').value);
+    if(!name||!target){ toast('Nhập tên và số tiền cần để dành'); return; }
+    G().push({id:uid(),name,target,saved:0}); store.saveSettings(); toast('Đã tạo mục tiêu'); render(); };
+  document.querySelectorAll('[data-gadd]').forEach(b=>b.onclick=()=>{ const p=document.querySelector(`[data-gput="${b.dataset.gadd}"]`); p.hidden=!p.hidden; if(!p.hidden) p.querySelector('input').focus(); });
+  const amtOf=id=>parseAmt(document.querySelector(`[data-gput="${id}"] input`).value);
+  document.querySelectorAll('[data-gok]').forEach(b=>b.onclick=()=>{ const g=G().find(x=>x.id===b.dataset.gok), v=amtOf(b.dataset.gok); if(!g||!v){ toast('Nhập số tiền'); return; }
+    g.saved+=v; store.saveSettings(); toast(g.saved>=g.target?`Đủ rồi! "${g.name}" đã đạt mục tiêu`:`Đã bỏ ${unit(v)} vào "${g.name}"`); render(); });
+  document.querySelectorAll('[data-gtake]').forEach(b=>b.onclick=()=>{ const g=G().find(x=>x.id===b.dataset.gtake), v=amtOf(b.dataset.gtake); if(!g||!v){ toast('Nhập số tiền muốn rút'); return; }
+    g.saved=Math.max(0,g.saved-v); store.saveSettings(); toast(`Đã rút ${unit(v)} khỏi "${g.name}"`); render(); });
+  document.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{ if(b.dataset.armed){ S.settings.goals=G().filter(x=>x.id!==b.dataset.gdel); store.saveSettings(); toast('Đã xoá mục tiêu'); render(); }
+    else { b.dataset.armed='1'; b.textContent='Bấm lần nữa để xoá'; } });
 }
 
 /* ---------- Sao lưu ---------- */
