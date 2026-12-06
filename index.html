@@ -22,22 +22,23 @@
   --mint:#C6EBDB; --mint-deep:#3FA77A; --in:#1E7A51; --out:#B6402A;
   --peach:#F9D6CB; --coral:#EF8B72; --coral-ink:#FFFFFF; --lav:#E1D8F7; --lav-ink:#5E4DAE;
   --key:#FFFFFF; --keypad:#D9DEE3; --warn:#C98A12; --shadow:0 6px 20px rgba(31,70,55,.08);
+  --hero-a:#3BAA7C; --hero-b:#1E6B53; --hero-ink:#FFFFFF; --glass:rgba(255,255,255,.82); --paper:#FFFDF7;
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1714; --surface:#17211D; --cream:#131C19; --ink:#E6EFEB; --muted:#98A8A2; --line:#25322D;
   --mint:#1F3D32; --mint-deep:#3E9E73; --in:#62D19E; --out:#F2937D;
   --peach:#3B2621; --coral:#C96E57; --coral-ink:#FFFFFF; --lav:#29233F; --lav-ink:#B9AAF2;
-  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); color-scheme:dark}}
+  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); --hero-a:#2C8463; --hero-b:#123F33; --hero-ink:#F2FBF7; --glass:rgba(23,33,29,.82); --paper:#1B2521; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E1714; --surface:#17211D; --cream:#131C19; --ink:#E6EFEB; --muted:#98A8A2; --line:#25322D;
   --mint:#1F3D32; --mint-deep:#3E9E73; --in:#62D19E; --out:#F2937D;
   --peach:#3B2621; --coral:#C96E57; --coral-ink:#FFFFFF; --lav:#29233F; --lav-ink:#B9AAF2;
-  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); color-scheme:dark}
+  --key:#2A3531; --keypad:#1A2320; --warn:#E9B44C; --shadow:0 6px 20px rgba(0,0,0,.35); --hero-a:#2C8463; --hero-b:#123F33; --hero-ink:#F2FBF7; --glass:rgba(23,33,29,.82); --paper:#1B2521; color-scheme:dark}
 
 html{height:100%;box-sizing:border-box}
 *,*::before,*::after{box-sizing:border-box}
-body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;-webkit-tap-highlight-color:transparent}
+body{height:100%;background:var(--bg) linear-gradient(180deg,var(--mint) 0,var(--bg) 240px) no-repeat;color:var(--ink);font-family:var(--font);font-size:15px;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--mint-deep);outline-offset:2px}
@@ -123,11 +124,11 @@ main{flex:1;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left,0px))
 
 /* tab bar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
-.tabbar nav{pointer-events:auto;max-width:456px;margin:0 auto;background:var(--surface);border-radius:24px;box-shadow:0 8px 30px rgba(20,50,40,.16);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px}
+.tabbar nav{pointer-events:auto;max-width:456px;margin:0 auto;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:24px;box-shadow:0 8px 30px rgba(20,50,40,.16);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;color:var(--muted)}
 .tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{color:var(--mint-deep)}
-.fab{justify-self:center;width:56px;height:56px;border-radius:50%;background:var(--mint-deep);color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px rgba(47,140,100,.4)}
+.fab{justify-self:center;width:58px;height:58px;border-radius:20px;background:linear-gradient(150deg,var(--hero-a),var(--hero-b));color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px rgba(47,140,100,.4)}
 .fab svg{width:28px;height:28px}
 
 /* quick add sheet */
@@ -174,6 +175,70 @@ main{flex:1;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left,0px))
 .cd.today{border-color:var(--mint-deep)}
 .cd[aria-pressed="true"]{background:var(--mint-deep);color:#fff}
 .cd[aria-pressed="true"] .v{color:#fff}
+/* hero: số dư + thu/chi riêng */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:20px 18px 18px;color:var(--hero-ink);
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.22),transparent 55%),radial-gradient(80% 70% at 0% 100%,rgba(0,0,0,.18),transparent 60%),linear-gradient(150deg,var(--hero-a),var(--hero-b));
+  box-shadow:0 14px 34px rgba(30,107,83,.32);display:flex;flex-direction:column;gap:14px}
+.hero::after{content:"";position:absolute;right:-34px;top:-40px;width:150px;height:150px;border-radius:0 100% 0 100%;background:rgba(255,255,255,.09);transform:rotate(12deg);pointer-events:none}
+.hero-row{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:1}
+.hero-l{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.hero-chip{background:rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.hero-bal{font-size:clamp(40px,12vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1;position:relative;z-index:1}
+.hero-bal.neg{color:#FFD9CF}
+.hero-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+.hs{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:12px;min-width:0}
+.hs small{display:block;font-size:12px;opacity:.85;white-space:nowrap}
+.hs b{display:block;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs>div{min-width:0}
+.hs-ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none}
+.hs-ic svg{width:18px;height:18px}
+.hs-ic.in{background:#FFFFFF;color:#1E7A51}
+.hs-ic.out{background:#FFE3DA;color:#B6402A}
+.hero-meter{display:flex;flex-direction:column;gap:6px;font-size:12.5px;position:relative;z-index:1}
+.hero-meter span{opacity:.92}
+.hm-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.hm-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFFFFF,#FFE3DA)}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 4px 4px}
+.panel-h h2{margin:0}
+.count{font-size:12.5px;color:var(--muted)}
+.count b{font-weight:700}
+
+/* tổng kết tháng: thẻ như tờ biên lai */
+.report{position:relative;background:var(--paper);border-radius:24px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rp-kicker{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lav-ink)}
+.rp-head h3{margin:2px 0 0;font-size:20px;font-weight:800}
+.rp-badge{background:var(--mint);color:var(--in);font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.rp-badge.neg{background:var(--peach);color:var(--out)}
+.rp-net{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.rp-cap{font-size:13px;color:var(--muted);margin-top:-4px}
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.rp-grid div{background:var(--bg);border-radius:14px;padding:10px 12px;min-width:0}
+.rp-grid small{display:block;font-size:11.5px;color:var(--muted)}
+.rp-grid b{font-size:16px;font-weight:800}
+.rp-tear{height:0;border-top:2px dashed var(--line);margin:8px -18px;position:relative}
+.rp-tear::before,.rp-tear::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.rp-tear::before{left:-9px} .rp-tear::after{right:-9px}
+.rp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px}
+.rp-list li{display:flex;justify-content:space-between;gap:12px}
+.rp-list span{color:var(--muted);flex:none}
+.rp-list b{text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-more{margin-top:6px;align-self:flex-start;font-weight:700;color:var(--in);padding:6px 0}
+.mrow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;width:100%;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left}
+.mrow:last-child{border-bottom:0}
+.mrow[aria-pressed="true"] .mname{color:var(--in)}
+.mname{font-weight:700}
+.mname em{display:inline-block;white-space:nowrap;font-style:normal;font-size:11px;font-weight:600;color:var(--lav-ink);background:var(--lav);padding:2px 7px;border-radius:99px;margin-left:4px}
+.mio{display:flex;flex-direction:column;align-items:flex-end;font-size:12px}
+.mrow b{min-width:64px;text-align:right}
+
+/* chuyển động nhẹ khi đổi màn hình */
+.view>*{animation:rise .35s ease-out both}
+.view>*:nth-child(2){animation-delay:.04s} .view>*:nth-child(3){animation-delay:.08s} .view>*:nth-child(4){animation-delay:.12s} .view>*:nth-child(5){animation-delay:.16s}
+@keyframes rise{from{transform:translateY(8px);opacity:.4}}
+.row{transition:transform .12s}
+.row:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.view>*{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:30;max-width:90%;text-align:center}
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 </style>
@@ -304,22 +369,37 @@ function renderToday(){
   const all = allTx(), tot = sumOf(all), bal = (S.settings.opening||0) + tot.in - tot.out;
   const tk = dayKey(Date.now()), today = all.filter(x=>dayKey(x.t)===tk), td = sumOf(today), net = td.in - td.out;
   const hasSample = all.some(x=>x.s);
-  const d = new Date();
+  const d = new Date(), h = d.getHours();
+  const hi = h<5?'Khuya rồi':h<11?'Chào buổi sáng':h<13?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
+  const mA=+new Date(d.getFullYear(),d.getMonth(),1), ms=sumOf(all.filter(x=>x.t>=mA));
+  const spentPct = ms.in ? Math.round(ms.out/ms.in*100) : null;
+  /* tổng kết tháng: 7 ngày đầu tháng xem lại tháng trước, 3 ngày cuối tháng xem tạm tính */
+  const lastDay = new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  let rep=null, repOff=0;
+  if (d.getDate()<=7){ rep=monthReport(d.getFullYear(),d.getMonth()-1); repOff=1; }
+  else if (lastDay-d.getDate()<=2){ rep=monthReport(d.getFullYear(),d.getMonth()); }
   $('#main').innerHTML = `<section class="view">
     <div class="top">
       <button class="iconbtn" data-go2="cal" aria-label="Mở lịch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
-      <h1>Hôm Nay<span class="sub">${WD[d.getDay()]}, ${dmy(d)}</span></h1>
+      <h1>Hôm Nay<span class="sub">${hi} · ${WD[d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth()+1)}</span></h1>
       <button class="iconbtn warm" id="addTop" aria-label="Nhập nhanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     ${hasSample?`<div class="banner"><span>Đang có dữ liệu mẫu để bạn xem thử</span><button id="clrSample">Xoá mẫu</button></div>`:''}
-    <div class="card balance">
-      <div class="label">Số dư hiện có</div>
-      <div class="big num ${bal<0?'neg':''}">${fmt(bal)}</div>
-      <span class="pill num ${net<0?'neg':''}">Hôm nay: ${net===0?'0k':sfmt(net,true)}</span>
-      <div class="mini num"><span>Thu <b class="in">+${unit(td.in)}</b></span><span>Chi <b class="out">-${unit(td.out)}</b></span></div>
+    <div class="hero">
+      <div class="hero-row"><span class="hero-l">Số dư hiện có</span><span class="hero-chip num">Hôm nay ${net===0?'0k':sfmt(net,true)}</span></div>
+      <div class="hero-bal num ${bal<0?'neg':''}" id="heroBal">${fmt(bal)}</div>
+      <div class="hero-split">
+        <div class="hs"><span class="hs-ic in" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+          <div><small>Thu tháng ${d.getMonth()+1}</small><b class="num">+${unit(ms.in)}</b></div></div>
+        <div class="hs"><span class="hs-ic out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+          <div><small>Chi tháng ${d.getMonth()+1}</small><b class="num">-${unit(ms.out)}</b></div></div>
+      </div>
+      <div class="hero-meter"><div class="hm-bar"><i style="width:${spentPct===null?(ms.out?100:0):Math.min(100,spentPct)}%"></i></div>
+        <span class="num">${spentPct===null?(ms.out?'Tháng này chưa có khoản thu':'Chưa có thu chi tháng này'):spentPct>100?`Đã chi vượt số thu ${spentPct-100}%`:`Đã chi ${spentPct}% số thu tháng này`}</span></div>
     </div>
+    ${rep?reportCard(rep,true,repOff):''}
     <div class="panel">
-      <h2>Hoạt động hôm nay</h2>
+      <div class="panel-h"><h2>Hoạt động hôm nay</h2>${today.length?`<span class="count num">${today.length} khoản · <b class="in">+${unit(td.in)}</b> <b class="out">-${unit(td.out)}</b></span>`:''}</div>
       ${today.length ? today.map(rowHTML).join('') : `<div class="empty">
         <div>Chưa có khoản nào hôm nay.<br>Bấm <b>+</b> để ghi khoản đầu tiên.</div>
         <button class="btn" id="addEmpty">Ghi khoản mới</button>
@@ -331,7 +411,65 @@ function renderToday(){
   document.querySelector('[data-go2]').onclick = ()=>openCal();
   if ($('#sample')) $('#sample').onclick = addSamples;
   if ($('#clrSample')) $('#clrSample').onclick = clearSamples;
+  bindReport();
+  countUp($('#heroBal'), bal);
 }
+let counted=false;
+function countUp(el, to){
+  if (counted || !el || !to || matchMedia('(prefers-reduced-motion: reduce)').matches){ counted=true; return; }
+  counted=true; const t0=performance.now(), dur=700;
+  const step=t=>{ const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=fmt(Math.round(to*e/1000)*1000); if(p<1) requestAnimationFrame(step); else el.textContent=fmt(to); };
+  requestAnimationFrame(step);
+}
+
+/* ---------- Tổng kết tháng ---------- */
+function monthReport(y,m){
+  const a=+new Date(y,m,1), b=+new Date(y,m+1,1), all=allTx();
+  const list=all.filter(x=>x.t>=a&&x.t<b);
+  if(!list.length) return null;
+  const s=sumOf(list), outs=list.filter(x=>x.type==='out'), ref=new Date(a);
+  const byCat={}; outs.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+x.amt);
+  const top=Object.entries(byCat).sort((p,q)=>q[1]-p[1])[0]||null;
+  const biggest=outs.reduce((p,x)=>!p||x.amt>p.amt?x:p,null);
+  const done=Date.now()>=b, daysIn=new Date(y,m+1,0).getDate();
+  const daysPassed=done?daysIn:Math.max(1,new Date().getDate());
+  const pA=+new Date(y,m-1,1), pOut=all.filter(x=>x.type==='out'&&x.t>=pA&&x.t<a).reduce((p,x)=>p+x.amt,0);
+  const upto=sumOf(all.filter(x=>x.t<b)), endBal=(S.settings.opening||0)+upto.in-upto.out;
+  return {y:ref.getFullYear(), m:ref.getMonth(), s, net:s.in-s.out, count:list.length, top, biggest, avg:s.out/daysPassed, done, pOut, endBal, over:monthOver(a,b)};
+}
+function reportCard(r, onHome, off){
+  const cmp = r.pOut ? Math.round((r.s.out-r.pOut)/r.pOut*100) : null;
+  return `<article class="report">
+    <div class="rp-head"><div><span class="rp-kicker">${r.done?'Tổng kết tháng':'Tạm tính tháng'}</span><h3>Tháng ${r.m+1}/${r.y}</h3></div>
+      <span class="rp-badge ${r.net<0?'neg':''}">${r.net<0?'Hụt tiền':'Còn dư'}</span></div>
+    <div class="rp-net num ${r.net<0?'out':'in'}">${r.net===0?'0k':sfmt(r.net,true)}</div>
+    <div class="rp-cap">${r.done?'Thu trừ chi của cả tháng':'Thu trừ chi tính tới hôm nay, chốt khi hết tháng'}</div>
+    <div class="rp-grid num">
+      <div><small>Tổng thu</small><b class="in">+${unit(r.s.in)}</b></div>
+      <div><small>Tổng chi</small><b class="out">-${unit(r.s.out)}</b></div>
+      <div><small>Chi trung bình / ngày</small><b>${unit(r.avg)}</b></div>
+      <div><small>Số giao dịch</small><b>${r.count}</b></div>
+    </div>
+    <div class="rp-tear" aria-hidden="true"></div>
+    <ul class="rp-list num">
+      ${r.top?`<li><span>Chi nhiều nhất cho</span><b>${CATS[r.top[0]]?.e||''} ${esc(CATS[r.top[0]]?.n||'')} · ${unit(r.top[1])}</b></li>`:''}
+      ${r.biggest?`<li><span>Khoản chi lớn nhất</span><b>${esc(r.biggest.note||CATS[r.biggest.cat]?.n)} · ${unit(r.biggest.amt)}</b></li>`:''}
+      ${cmp!==null?`<li><span>So với tháng trước</span><b class="${cmp>0?'out':'in'}">${cmp===0?'Chi bằng tháng trước':cmp>0?`Chi nhiều hơn ${cmp}%`:`Chi ít hơn ${-cmp}%`}</b></li>`:''}
+      ${r.over?`<li><span>Lố ngân sách</span><b class="out">+${unit(r.over)}</b></li>`:''}
+      <li><span>${r.done?'Số dư cuối tháng':'Số dư hiện tại'}</span><b>${fmt(r.endBal)}</b></li>
+    </ul>
+    ${onHome?`<button class="rp-more" data-rep="${off}">Xem thống kê tháng ${r.m+1} →</button>`:''}
+  </article>`;
+}
+function monthsList(){
+  const n=new Date(), ids=Object.keys(S.months).filter(k=>S.months[k]?.length).sort().reverse();
+  if(ids.length<2) return '';
+  return `<div class="card"><div class="sec-title" style="margin-bottom:6px">Tổng kết từng tháng</div>
+    ${ids.map(id=>{ const [y,m]=id.slice(1).split('-').map(Number), s=sumOf(S.months[id]), net=s.in-s.out, off=(n.getFullYear()-y)*12+(n.getMonth()+1-m);
+      return `<button class="mrow num" data-moff="${off}" aria-pressed="${sp.offset===off}"><span class="mname">Tháng ${m}/${y}${off===0?' <em>đang chạy</em>':''}</span>
+        <span class="mio"><span class="in">+${unit(s.in)}</span><span class="out">-${unit(s.out)}</span></span><b class="${net<0?'out':'in'}">${net===0?'0k':sfmt(net,true)}</b></button>`; }).join('')}</div>`;
+}
+function bindReport(){ document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{ sp={mode:'month',offset:+b.dataset.rep}; go('stats'); }); }
 
 /* ---------- Thống kê ---------- */
 let sp = { mode:'month', offset:0 };
@@ -395,7 +533,10 @@ function renderStats(){
         <div class="head"><span>${CATS[c]?.e||''} ${esc(CATS[c]?.n||c)}</span><span><b>${unit(v)}</b> <span style="color:var(--muted)">· ${Math.round(v/s.out*100)}%</span></span></div>
         <div class="bar"><i style="width:${v/max*100}%"></i></div></div>`).join('')}</div>`
       : `<div class="empty">Chưa có khoản chi nào trong kỳ này.</div>`}
-    </div></section>`;
+    </div>
+    ${sp.mode==='month'?(()=>{ const ad=new Date(a), r=monthReport(ad.getFullYear(),ad.getMonth()); return r?reportCard(r,false):''; })()+monthsList():''}
+    </section>`;
+  document.querySelectorAll('[data-moff]').forEach(b=>b.onclick=()=>{ sp.offset=+b.dataset.moff; render(); $('#main').scrollTop=0; });
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ sp={mode:b.dataset.mode,offset:0}; render(); });
   $('#prev').onclick=()=>{ sp.offset++; render(); };
   $('#next').onclick=()=>{ if(sp.offset>0){ sp.offset--; render(); } };
