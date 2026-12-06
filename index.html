@@ -757,10 +757,7 @@ function renderBudget(){
       <div class="setting"><div><b>Số dư ban đầu</b><div class="status">Tiền bạn đang có trước khi bắt đầu ghi sổ</div></div>
         <input class="money num" id="opening" inputmode="decimal" placeholder="0k" value="${S.settings.opening?unit(S.settings.opening):''}"></div>
       <div class="status">Gõ số theo nghìn: 500 = 500k, 5000 = 5Tr (hoặc gõ 5tr).</div>
-      <div class="status">${mode==='db'?'Dữ liệu được lưu riêng trong tài khoản Claude của bạn, chỉ mình bạn xem được, mở trên máy nào cũng thấy.':'Dữ liệu lưu ngay trên điện thoại này. Thỉnh thoảng bấm "Xuất file" để sao lưu.'}</div>
-      <div class="setting"><div><b>Sao lưu dữ liệu</b><div class="status">Xuất ra file để cất giữ, hoặc nhập file vào máy khác</div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="exp">Xuất file</button><label class="btn ghost" for="impf" style="cursor:pointer">Nhập file</label>
-        <input type="file" id="impf" accept=".json,application/json" hidden></div></div>
+      <div class="status">${mode==='db'?'Dữ liệu được lưu riêng trong tài khoản Claude của bạn, chỉ mình bạn xem được, mở trên máy nào cũng thấy.':'Dữ liệu lưu ngay trên điện thoại này, chỉ mình bạn xem được.'}</div>
       ${hasSample?'<button class="btn soft" id="clrSample">Xoá dữ liệu mẫu</button>':''}
     </div></section>`;
   $('#bPrev').onclick=()=>{ bOff++; bEdit=null; render(); };
@@ -774,9 +771,7 @@ function renderBudget(){
   const money = el => { el.addEventListener('focus',()=>{ const v=parseAmt(el.value); el.value=v?kStr(v):''; }); };
   const op=$('#opening'); money(op); op.addEventListener('change',()=>{ S.settings.opening=parseAmt(op.value); op.value=S.settings.opening?unit(S.settings.opening):''; store.saveSettings(); toast('Đã lưu số dư ban đầu'); });
   if ($('#clrSample')) $('#clrSample').onclick = clearSamples;
-  $('#exp').onclick = exportData;
   bindGoals();
-  $('#impf').onchange = e => { const f=e.target.files[0]; e.target.value=''; if(f) f.text().then(importData).catch(()=>toast('Không đọc được file này')); };
 }
 
 /* ---------- Mục tiêu tiết kiệm ---------- */
